@@ -15,39 +15,84 @@
 
 */
 
-var allocateContribution = function(BigDecimal monthlyWage, int age, boolean isCitizen){
+class UserAccount{
 
-  int employee = 0;
-  int employer = 0
+  private BigDecimal AkaunPersaraan;
+  private BigDecimal AKaunSejahtera;
+  private BigDecimal AkaunFleksibel;
 
-  //======== Validate inputs ========
-  // age < 14, monthlyWage > 0, monthlyWage != null
-  if(age < 14 || age == null ){
-    return 0;
+
+  public void UserAccount(BigDecimal AkaunPersaraan, BigDecimal AKaunSejahtera, BigDecimal AkaunFleksibel){
+    this.AkaunPersaraan = AkaunPersaraan;
+    this.AKaunSejahtera = AKaunSejahtera;
+    this.AkaunFleksibel = AkaunFleksibel;
   }
 
-  // ======= Tax Calculation ==================
+  public setter();
 
-  // ========== Citizen ==================
-  //  (1) If citizen and age < 60: employee = 11%, employer = 13% (if wage <= RM5,000) or 12% (if wage > RM5,000). 
-
-  if(isCitizen){
-
-
-
-  }else{
-
-  }
-
-  // ========= Non-Citizen ===============
-  // (2) If non-citizen: employee = 2%, employer = 2%. 
-
-
-  
-
-
-  // Total monthly EPF contribution
-
-  // Split across 3 accounts
+  public getter();
 }
+
+public class ContributionService{
+
+  private static final BigDecimal WAGE_THRESHOLD = new BigDecimal("5000.00")
+
+  public UserAccount allocateContribution(BigDecimal monthlyWage, int age, boolean isCitizen){
+
+    int employee = 0;
+    int employer = 0
+    BigDecimal totalContribution = 0;
+    UserAccount currentUser = new UserAccount();
+
+    //======== Validate inputs ========
+    // age < 14, monthlyWage > 0, monthlyWage != null
+
+    if(age < 14 || age == null ){
+      return;
+    }
+
+    // ======= Tax Calculation ==================
+
+    // ========== Citizen ==================
+    //  (1) If citizen and age < 60: 
+    // employee = 11%, 
+    // employer = 13% (if wage <= RM5,000)
+    // employer = 12% (if wage > RM5,000). 
+
+    if(isCitizen){
+
+      if(age>60){
+
+      }else{
+
+        employee = 11;
+        employer = monthlyWage <= 5000 ? 13 : 12;
+
+      }
+
+    // ========= Non-Citizen ===============
+    // (2) If non-citizen: employee = 2%, employer = 2%. 
+
+
+    }else{
+      employee = 2;
+      employer = 2;
+    } 
+
+
+    // Total monthly EPF contribution
+    totalContribution = (monthlyWage * employee) + (monthlyWage * employer);
+
+    // Split across 3 accounts
+    // Akaun Persaraan (75%), 
+    // Akaun Sejahtera (15%), and 
+    // Akaun Fleksibel (10%) for members aged below 55. 
+    if(age < 55){
+      currentUser.setAkaunPersaraan(totalContribution * 0.75);
+      currentUser.setAkaunSejahtera(totalContribution * 0.15);
+      currentUser.setAkaunFleksibel(totalContribution * 0.1);
+    }
+  }
+} 
+
 
