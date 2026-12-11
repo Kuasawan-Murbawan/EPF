@@ -15,6 +15,9 @@
 
 */
 
+// double & float use base 2, so 1/3 = 0.333333, so its not accurate, 0.11 is 0.110000000003213
+// BigDecimal use base 10, so there will be no 1/3, it is more accurate
+
 class UserAccount{
 
   private BigDecimal AkaunPersaraan;
@@ -39,60 +42,59 @@ public class ContributionService{
 
   public UserAccount allocateContribution(BigDecimal monthlyWage, int age, boolean isCitizen){
 
-    int employee = 0;
-    int employer = 0
-    BigDecimal totalContribution = 0;
-    UserAccount currentUser = new UserAccount();
-
     //======== Validate inputs ========
     // age < 14, monthlyWage > 0, monthlyWage != null
 
-    if(age < 14 || age == null ){
-      return;
+    // Separate errors
+    if(monthlyWage == null || monthlyWage.compareTo(BigDecimal.ZERO)){
+      throw new IllegalArgumentException("Monthly wage must be greater than zero")
+    }
+
+    if(age < 14 || age ){
+      throw new IllegalArgumentException("Age must be above 14");
     }
 
     // ======= Tax Calculation ==================
+    BigDecimal employeeRate;
+    BigDecimal employerRate;
 
     // ========== Citizen ==================
     //  (1) If citizen and age < 60: 
     // employee = 11%, 
     // employer = 13% (if wage <= RM5,000)
     // employer = 12% (if wage > RM5,000). 
-
-    if(isCitizen){
-
-      if(age>60){
-
-      }else{
-
-        employee = 11;
-        employer = monthlyWage <= 5000 ? 13 : 12;
-
-      }
-
-    // ========= Non-Citizen ===============
-    // (2) If non-citizen: employee = 2%, employer = 2%. 
-
-
+    if(!isCitizen){
+      employeeRate = new BigDecimal("0.02");
+      employerRate = new BigDecimal("0.02");
+    }else if(age < 60){
+      employeeRate = new BigDecimal("0.11");
+      employerRate = monthlyWage > WAGE_THRESHOLD ? new BigDecimal("0.12") : new BigDecimal("0.13");
     }else{
-      employee = 2;
-      employer = 2;
-    } 
-
+      employeeRate = new BigDecimal.ZERO;
+      employerRate = new BigDecimal.ZERO;
+    }
 
     // Total monthly EPF contribution
-    totalContribution = (monthlyWage * employee) + (monthlyWage * employer);
+    BigDecimal employeeShare = monthlyWage.multiply(employeeRate).setScale(2, RoundingMode.HALF_UP);
+    BigDecimal employerShare = monthlyWage.multiply(employerRate).setScale(2, RoundingMode.HALF_UP);
+    BigDecimal totalContribution = employeeShare.add(employerShare);
+
 
     // Split across 3 accounts
     // Akaun Persaraan (75%), 
     // Akaun Sejahtera (15%), and 
     // Akaun Fleksibel (10%) for members aged below 55. 
     if(age < 55){
-      currentUser.setAkaunPersaraan(totalContribution * 0.75);
-      currentUser.setAkaunSejahtera(totalContribution * 0.15);
-      currentUser.setAkaunFleksibel(totalContribution * 0.1);
+      
+      BigDecimal Sejahtera = totalContribution.multiply(new BigDecimal("0.15")).setScale(2, RoundingMode.HALF_UP);
+      BigDecimal Persaraan = totalContribution.multiply(new BigDecimal("0.75")).setScale(2, RoundingMode.HALF_UP);
+      BigDecimal Fleksibel = totalContribution.subtract(Sejahtera).subtract(Persaraan); // we subtract to make sure the total will produce the same num
+
+      return new UserAccount(persaraan, sejahtera, fleksibel);      
     }
-  }
+
+    return new UserAccount(totalContribution, BigDecimal.ZERO, BigDecimal.ZERO);
+  
 } 
 
 
